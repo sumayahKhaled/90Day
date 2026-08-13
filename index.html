@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي 90 يوماً لترك العادة</title>
+    <!-- Tailwind CSS for utility classes -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: IBM Plex Sans Arabic -->
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-success:hover {
+            background: linear-gradient(135deg, #047857 0%, #059669 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(239, 68, 68, 0.3);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between p-4 md:p-8">
+
+    <header class="text-center mb-6">
+        <div class="inline-block bg-indigo-500/10 text-indigo-400 text-xs font-semibold px-3 py-1 rounded-full mb-2 border border-indigo-500/20">رحلة التغيير العميق</div>
+        <h1 class="text-2xl md:text-4xl font-bold text-white tracking-tight mb-1">تحدي الـ 90 يوماً</h1>
+        <p class="text-slate-400 text-sm md:text-base">تحكم في عاداتك، وابنِ نسختك الأفضل خطوة بخطوة</p>
+    </header>
+
+    <main class="max-w-xl mx-auto w-full flex-grow flex flex-col justify-center">
+
+        <div id="reasonModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+            <div class="glass-card p-6 md:p-8 rounded-2xl w-full max-w-md border border-slate-700">
+                <div class="w-12 h-12 rounded-full bg-red-500/10 text-red-400 flex items-center justify-center mb-4 text-xl font-bold mx-auto border border-red-500/20">!</div>
+                <h3 class="text-lg font-bold text-red-400 mb-2 text-center">عثرة في الطريق</h3>
+                <p class="text-slate-300 text-sm mb-4 text-center leading-relaxed">لا تقلق، السقوط ليس فشلاً بل خطوة للتعلم. ما هو السبب أو المؤثر الذي أدى للزلّة اليوم؟</p>
+                <textarea id="slipReasonInput" rows="3" class="w-full bg-slate-900/80 text-white border border-slate-700 rounded-xl p-3 focus:outline-none focus:border-red-500 mb-5 text-sm resize-none transition" placeholder="اكتب السبب بصدق لتتجنبه مستقبلاً..."></textarea>
+                <div class="flex gap-3">
+                    <button onclick="submitSlip()" class="flex-1 bg-red-600 hover:bg-red-500 text-white font-medium py-2.5 px-4 rounded-xl text-sm transition shadow-lg shadow-red-600/20">حفظ والمتابعة</button>
+                    <button onclick="closeModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium py-2.5 px-4 rounded-xl border border-slate-700 text-sm transition">إلغاء</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="view1" class="space-y-6">
+            <!-- Progress Info Card -->
+            <div class="glass-card p-6 md:p-8 rounded-3xl text-center relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="text-xs font-medium text-indigo-400 uppercase tracking-widest mb-2" id="currentDayBadge">اليوم الأول</div>
+                <div class="text-6xl md:text-7xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white via-indigo-200 to-indigo-400 my-3" id="dayNumberDisplay">01</div>
+                <p class="text-slate-400 text-sm font-medium" id="sectionInfo">القسم 1 من 15 (الأيام 1 - 6)</p>
+            </div>
+
+            <!-- Motivational Message Box -->
+            <div id="motivationBox" class="glass-card border border-emerald-500/30 bg-emerald-950/20 p-4 rounded-2xl text-center hidden">
+                <p class="text-emerald-300 font-medium text-sm md:text-base leading-relaxed" id="motivationText">🎉 إنجاز مذهل! أتممت 6 أيام متواصلة بنجاح تام، استمر بهذه القوة!</p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="recordAction('success')" class="btn-success text-white font-bold py-4 px-6 rounded-2xl text-base md:text-lg flex flex-col items-center justify-center gap-2 shadow-lg">
+                    <span class="text-2xl">✓</span>
+                    <span>تم بنجاح</span>
+                </button>
+                <button onclick="openModal()" class="btn-danger text-white font-bold py-4 px-6 rounded-2xl text-base md:text-lg flex flex-col items-center justify-center gap-2 shadow-lg">
+                    <span class="text-2xl">✕</span>
+                    <span>زلّة / انزلاق</span>
+                </button>
+            </div>
+
+            <!-- Navigation to View 2 -->
+            <div class="text-center pt-2">
+                <button onclick="switchView(2)" class="text-indigo-400 hover:text-indigo-300 font-medium text-sm inline-flex items-center gap-1 transition">
+                    عرض السجل الكامل للـ 90 يوماً 
+                    <span class="text-lg">←</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="view2" class="space-y-6 hidden">
+            <div class="glass-card p-5 md:p-6 rounded-3xl">
+                <div class="flex justify-between items-center mb-5">
+                    <h2 class="text-base md:text-lg font-bold text-white">سجل رحلة الـ 90 يوماً</h2>
+                    <button onclick="switchView(1)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-1.5 rounded-xl text-xs font-medium border border-slate-700 transition">العودة للعداد</button>
+                </div>
+
+                <!-- Dates Info -->
+                <div class="bg-slate-900/60 p-3.5 rounded-2xl mb-5 text-xs space-y-1.5 border border-slate-800 text-slate-300">
+                    <div class="flex justify-between"><span>تاريخ بداية التحدي:</span> <span id="startDateText" class="text-white font-semibold">--</span></div>
+                    <div class="flex justify-between"><span>تاريخ الاكتمال المتوقع:</span> <span id="targetDateText" class="text-white font-semibold">--</span></div>
+                </div>
+
+                <!-- Legend -->
+                <div class="flex items-center justify-center gap-6 text-xs mb-5 text-slate-400">
+                    <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-md bg-emerald-500 inline-block shadow-sm shadow-emerald-500/50"></span> مكتمل</div>
+                    <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-md bg-red-500 inline-block shadow-sm shadow-red-500/50"></span> زلّة</div>
+                    <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-md bg-slate-800 inline-block border border-slate-700"></span> قادم</div>
+                </div>
+
+                <!-- 90 Days Grid Container -->
+                <div id="daysGrid" class="grid grid-cols-6 sm:grid-cols-10 gap-2 max-h-72 overflow-y-auto p-2 border border-slate-800/80 rounded-2xl bg-slate-950/40">
+                    <!-- Dynamic Days will be injected here -->
+                </div>
+            </div>
+
+            <!-- Reason Detail Box -->
+            <div id="reasonDetailBox" class="glass-card border border-red-500/30 p-4 rounded-2xl hidden">
+                <h4 class="text-xs font-bold text-red-400 mb-1.5 flex items-center gap-1">
+                    <span>سبب زلّة اليوم رقم <span id="detailDayNum"></span>:</span>
+                </h4>
+                <p id="detailReasonText" class="text-slate-300 text-sm bg-slate-900/80 p-3 rounded-xl border border-slate-800 leading-relaxed"></p>
+            </div>
+
+            <!-- Reset Challenge Button & Congratulations -->
+            <div class="space-y-3 text-center">
+                <div id="completionMessage" class="hidden glass-card border border-emerald-500/50 bg-emerald-950/30 p-5 rounded-2xl text-emerald-200 text-sm leading-relaxed">
+                    🏆 <strong>ألف مبروك!</strong> لقد أكملت التحدي بنجاح باهر وصنعت إنجازاً عظيماً يثبت قوة إرادتك وعزيمتك. لقد أصبحت شخصاً جديداً!
+                </div>
+                <button onclick="resetChallengeConfirm()" class="bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-red-400 font-medium py-2.5 px-4 text-xs rounded-xl border border-slate-700 w-full transition">
+                    إعادة ضبط التحدي والبدء من جديد
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="text-center text-slate-500 text-xs mt-6">
+        <p>تحدي الـ 90 يوماً • اصنع مستقبلك بوعي وثبات</p>
+    </footer>
+
+    <script>
+        const TOTAL_DAYS = 90;
+        let challengeData = JSON.parse(localStorage.getItem('challenge_90_data_ibm')) || {
+            startDate: new Date().toISOString(),
+            currentDay: 1, 
+            daysStatus: {} 
+        };
+
+        const blockMotivations = {
+            1: "أحسنت البداية! أول 6 أيام هي الأساس الصلب، استمر هكذا!",
+            2: "ممتاز جداً! أتممت 12 يوماً من الثبات وإرادة حقيقية.",
+            3: "رائع! 18 يوماً من الصمود، عادتك القديمة تبدأ بالتلاشي.",
+            4: "عظيم! تجاوزت 24 يوماً بكل ثقة وكفاءة.",
+            5: "بطل حقيقي! أكملت 30 يوماً كاملة (ثلث التحدي بنجاح ساحق!).",
+            6: "إرادة حديدية! 36 يوماً من الانتصارات المتتالية والتحكم الذاتي.",
+            7: "استمر في التألق! 42 يوماً وأنت تقترب أكثر من منتصف الطريق.",
+            8: "منتصف التحدي! 48 يوماً من القوة والسيطرة الرائعة.",
+            9: "مذهل! 54 يوماً من الصمود الرائع، أنت تثبت التزامك الحقيقي.",
+            10: "فوق العادة! 60 يوماً كاملة (ثلثا التحدي خلفك الآن!).",
+            11: "عزيمة لا تُقهر! 66 يوماً وأنت تقترب بثبات من خط النهاية.",
+            12: "خطوات راسخة نحو المجد! 72 يوماً من الانتصارات النقية.",
+            13: "أوشكت على الوصول للقمة! 78 يوماً من القوة المطلقة.",
+            14: "أسطوري! 84 يوماً، لم يتبقَ سوى خطوات معدودة لتبلغ المجد.",
+            15: "تهانينا الخالصة! أتممت 90 يوماً بالكامل بنجاح أسطوري بطولي!"
+        };
+
+        function initApp() {
+            updateDatesDisplay();
+            renderView1();
+            renderView2();
+        }
+
+        function updateDatesDisplay() {
+            const start = new Date(challengeData.startDate);
+            const target = new Date(start);
+            target.setDate(target.getDate() + TOTAL_DAYS - 1);
+
+            document.getElementById('startDateText').innerText = start.toLocaleDateString('ar-SA');
+            document.getElementById('targetDateText').innerText = target.toLocaleDateString('ar-SA');
+        }
+
+        function switchView(viewNumber) {
+            if (viewNumber === 1) {
+                document.getElementById('view1').classList.remove('hidden');
+                document.getElementById('view2').classList.add('hidden');
+            } else {
+                document.getElementById('view1').classList.add('hidden');
+                document.getElementById('view2').classList.remove('hidden');
+                renderView2();
+            }
+        }
+
+        function renderView1() {
+            const currentDay = challengeData.currentDay;
+            
+            if (currentDay > TOTAL_DAYS) {
+                document.getElementById('dayNumberDisplay').innerText = "تم!";
+                document.getElementById('currentDayBadge').innerText = "اكتمل التحدي بنجاح!";
+                document.getElementById('sectionInfo').innerText = "أتممت الـ 90 يوماً ببطولة تامة!";
+                document.getElementById('motivationBox').classList.remove('hidden');
+                document.getElementById('motivationText').innerText = "🏆 تهانينا الكبرى! لقد أتممت الـ 90 يوماً كاملة وأصبحت نسخة أقوى بكثير من ذي قبل!";
+                return;
+            }
+
+            document.getElementById('dayNumberDisplay').innerText = String(currentDay).padStart(2, '0');
+            document.getElementById('currentDayBadge').innerText = `اليوم ${currentDay} من ${TOTAL_DAYS}`;
+
+            const currentSection = Math.ceil(currentDay / 6);
+            const startDayOfSection = (currentSection - 1) * 6 + 1;
+            const endDayOfSection = Math.min(currentSection * 6, TOTAL_DAYS);
+            document.getElementById('sectionInfo').innerText = `القسم ${currentSection} من 15 (الأيام ${startDayOfSection} - ${endDayOfSection})`;
+
+            checkBlockMotivation(currentDay);
+        }
+
+        function checkBlockMotivation(currentDay) {
+            const motivationBox = document.getElementById('motivationBox');
+            const motivationText = document.getElementById('motivationText');
+
+            let blockToCheck = null;
+            if (currentDay === 7) blockToCheck = 1;
+            else if (currentDay === 13) blockToCheck = 2;
+            else if (currentDay === 19) blockToCheck = 3;
+            else if (currentDay === 25) blockToCheck = 4;
+            else if (currentDay === 31) blockToCheck = 5;
+            else if (currentDay === 37) blockToCheck = 6;
+            else if (currentDay === 43) blockToCheck = 7;
+            else if (currentDay === 49) blockToCheck = 8;
+            else if (currentDay === 55) blockToCheck = 9;
+            else if (currentDay === 61) blockToCheck = 10;
+            else if (currentDay === 67) blockToCheck = 11;
+            else if (currentDay === 73) blockToCheck = 12;
+            else if (currentDay === 79) blockToCheck = 13;
+            else if (currentDay === 85) blockToCheck = 14;
+            else if (currentDay === 91) blockToCheck = 15;
+
+            if (blockToCheck) {
+                let allSuccess = true;
+                const startD = (blockToCheck - 1) * 6 + 1;
+                const endD = blockToCheck * 6;
+                for (let d = startD; d <= endD; d++) {
+                    if (!challengeData.daysStatus[d] || challengeData.daysStatus[d].status !== 'success') {
+                        allSuccess = false;
+                        break;
+                    }
+                }
+
+                if (allSuccess && blockMotivations[blockToCheck]) {
+                    motivationText.innerText = `🌟 تحفيز القسم ${blockToCheck}: ${blockMotivations[blockToCheck]}`;
+                    motivationBox.classList.remove('hidden');
+                    return;
+                }
+            }
+
+            motivationBox.classList.add('hidden');
+        }
+
+        function recordAction(status) {
+            if (challengeData.currentDay > TOTAL_DAYS) return;
+
+            const day = challengeData.currentDay;
+            challengeData.daysStatus[day] = {
+                status: status,
+                reason: ''
+            };
+
+            challengeData.currentDay++;
+            saveAndRefresh();
+        }
+
+        function openModal() {
+            if (challengeData.currentDay > TOTAL_DAYS) return;
+            document.getElementById('slipReasonInput').value = '';
+            document.getElementById('reasonModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('reasonModal').classList.add('hidden');
+        }
+
+        function submitSlip() {
+            const reason = document.getElementById('slipReasonInput').value.trim();
+            const day = challengeData.currentDay;
+
+            challengeData.daysStatus[day] = {
+                status: 'slip',
+                reason: reason || 'لم يكتب سبب محدد'
+            };
+
+            challengeData.currentDay++;
+            closeModal();
+            saveAndRefresh();
+        }
+
+        function saveAndRefresh() {
+            localStorage.setItem('challenge_90_data_ibm', JSON.stringify(challengeData));
+            renderView1();
+            renderView2();
+        }
+
+        function renderView2() {
+            const grid = document.getElementById('daysGrid');
+            grid.innerHTML = '';
+
+            for (let i = 1; i <= TOTAL_DAYS; i++) {
+                const dayData = challengeData.daysStatus[i];
+                const btn = document.createElement('button');
+                btn.className = "h-10 text-xs font-semibold rounded-xl flex items-center justify-center transition-all duration-200";
+
+                if (!dayData) {
+                    btn.classList.add('bg-slate-900', 'text-slate-500', 'border', 'border-slate-800');
+                    btn.innerText = i;
+                    btn.disabled = true;
+                } else if (dayData.status === 'success') {
+                    btn.classList.add('bg-emerald-600', 'text-white', 'shadow-sm', 'shadow-emerald-600/30');
+                    btn.innerText = i;
+                    btn.disabled = true;
+                } else if (dayData.status === 'slip') {
+                    btn.classList.add('bg-red-600', 'text-white', 'cursor-pointer', 'shadow-sm', 'shadow-red-600/30', 'hover:scale-105');
+                    btn.innerText = i;
+                    btn.onclick = () => showReasonDetail(i, dayData.reason);
+                }
+
+                grid.appendChild(btn);
+            }
+
+            if (challengeData.currentDay > TOTAL_DAYS) {
+                document.getElementById('completionMessage').classList.remove('hidden');
+            } else {
+                document.getElementById('completionMessage').classList.add('hidden');
+            }
+        }
+
+        function showReasonDetail(dayNum, reason) {
+            const detailBox = document.getElementById('reasonDetailBox');
+            document.getElementById('detailDayNum').innerText = dayNum;
+            document.getElementById('detailReasonText').innerText = reason;
+            detailBox.classList.remove('hidden');
+        }
+
+        function resetChallengeConfirm() {
+            if (confirm("هل أنت متأكد من رغبتك في إعادة ضبط التحدي والبدء من جديد؟")) {
+                localStorage.removeItem('challenge_90_data_ibm');
+                challengeData = {
+                    startDate: new Date().toISOString(),
+                    currentDay: 1,
+                    daysStatus: {}
+                };
+                document.getElementById('reasonDetailBox').classList.add('hidden');
+                saveAndRefresh();
+                switchView(1);
+            }
+        }
+
+        window.onload = function() {
+            initApp();
+        };
+    </script>
+</body>
+</html>
